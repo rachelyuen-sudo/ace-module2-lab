@@ -58,7 +58,14 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
-        username = eval(code) // eslint-disable-line no-eval
+        const trimmed = code.trim()
+        const isSingleQuoted = /^'([^'\\]|\\.)*'$/.test(trimmed)
+        const isDoubleQuoted = /^"([^"\\]|\\.)*"$/.test(trimmed)
+        if (isSingleQuoted || isDoubleQuoted) {
+          username = eval(trimmed) // eslint-disable-line no-eval
+        } else {
+          throw new Error('Unsafe code execution blocked')
+        }
       } catch (err) {
         username = '\\' + username
       }
